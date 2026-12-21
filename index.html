@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photo books by year</title>
+
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#191a19;color:#eeede8;font:14px Arial,sans-serif}
+main{max-width:1200px;width:88%;margin:clamp(40px,6vw,88px) auto}
+header,.actions,.meta{display:flex;align-items:center;justify-content:space-between}
+header{padding-bottom:30px}
+h1,h2{font:normal clamp(36px,5.4vw,78px)/1.05 Georgia,serif;letter-spacing:-.055em;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;border-radius:30px;padding:12px 18px}
+button:hover{background:#353634}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid #f1d3a0;outline-offset:3px}
+.primary{background:#eeeae1;color:#191a19;padding:12px 20px}
+.primary:hover{background:white}
+#new{padding:12px 0;color:#cecec7;white-space:nowrap;margin-left:16px}
+#new:hover{background:none;color:white;text-decoration:underline;text-underline-offset:4px}
+article a{display:block;text-decoration:none;color:inherit}
+.cover{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:1.18;background:var(--cloth);border-radius:3px 6px 5px 3px;padding-left:4%;color:#fff5da;box-shadow:inset 1px 2px 2px #ffffff47,inset -1px -2px 2px #0003,0 2px 0 #aba796,0 4px 0 var(--cloth),0 8px 10px #0005,0 18px 30px -12px #000a}
+.cover:before,.cover:after{content:"";position:absolute;inset:0;border-radius:inherit}
+.cover:before{background:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' width='160' height='160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.6' d='M0 0h160v160H0z'/%3E%3C/svg%3E");mix-blend-mode:overlay;opacity:.65}
+.cover:after{background:linear-gradient(90deg,#0004,transparent 1%,#fff2 2%,#0001 4%,#0004 5%,#fff2 5.7%,transparent 7%)}
+.title{font:normal clamp(20px,2vw,29px) Georgia,serif;letter-spacing:-.035em;margin:0 0 6%;max-width:85%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{gap:12px;white-space:nowrap;margin-top:20px;font-size:13px;color:#acada6}
+article a:hover .cover:after{box-shadow:inset 0 0 0 2px #ffffff42}
+dialog{border:1px solid #3d3e39;border-radius:14px;width:min(420px,92%);background:#252624;color:inherit;padding:26px;box-shadow:0 22px 80px #0007}
+dialog::backdrop{background:#14141199}
+h2{font-size:32px}
+label{display:block;margin-top:18px;color:#d7d6cf;font-size:13px}
+input{display:block;width:100%;margin-top:7px;padding:12px;background:#191a19;border:1px solid #565753;border-radius:6px}
+input[type=file]{background:none;border:none;padding:4px 0;color:#acada6}
+input::file-selector-button{font:inherit;color:#eeede8;background:#383937;border:0;border-radius:6px;padding:10px 12px;margin-right:10px;cursor:pointer}
+p{color:#acada6;line-height:1.5;font-size:13px}
+.hint{margin:7px 0 0}
+[role=alert]{color:#f0b7a5;line-height:1.45}
+[role=alert]:not(:empty){margin-top:12px}
+.library-status{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:15px}
+.library-status p{margin:0}
+.library-status button{padding:5px 0;border-radius:0;text-decoration:underline;text-underline-offset:3px;color:#cecec7}
+.library-status[hidden],footer[hidden]{display:none}
+.actions{margin-top:18px;justify-content:flex-end;gap:6px}
+.cover img{width:67%;height:51%;z-index:1;object-fit:cover;box-shadow:0 1px 1px #ffffff45,0 -1px 2px #0006}
+.year-group{display:grid;grid-template-columns:clamp(128px,15vw,200px) minmax(0,1fr);padding:42px 0 54px;border-top:1px solid #383937}
+.year-label{position:sticky;top:40px;align-self:start}
+.year-label h2{font-size:clamp(36px,4vw,54px)}
+.year-label p{margin:10px 0 0}
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 4%}
+.shelf article{min-width:0}
+.meta span:first-child{overflow:hidden;text-overflow:ellipsis}
+footer{border-top:1px solid #383937;display:flex;justify-content:flex-end;padding-top:7px}
+footer button{color:#acada6;padding-right:0}
+footer button:hover{background:none;color:#eeede8;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:900px){
+ .shelf{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:650px){
+ .year-group{grid-template-columns:22% minmax(0,1fr);padding:26px 0 36px}
+ .year-label{top:20px}
+ .year-label h2{font-size:clamp(26px,7vw,36px)}
+ .year-label p{font-size:12px}
+ .shelf{display:flex;flex-direction:column;gap:32px}
+ .title{font-size:clamp(19px,5.8vw,28px)}
+}
+@media(max-width:580px){
+ main{width:90%;margin-top:32px}
+ header{padding-bottom:20px}
+ h1{font-size:clamp(28px,8vw,38px)}
+}
+</style>
+<main>
+<header>
+<h1>Photo books</h1>
+<button id="new">+ New book</button>
+</header>
+<div class="library-status" hidden><p role="status"></p><button id="retry" type="button">Retry</button></div>
+<p id="empty" hidden>Choose “+ New book” to start your collection.</p>
+<section id="books" aria-label="Books"></section>
+<template>
+  <article>
+    <a>
+      <div class="cover">
+        <span class="title"></span>
+        <img alt="">
+      </div>
+    </a>
+    <div class="meta"><span></span><span></span></div>
+  </article>
+</template>
+<footer hidden><form method="post" action="/logout"><button type="submit">Sign out</button></form></footer>
+</main>
+<dialog aria-labelledby="heading">
+<form id="new-book">
+<h2 id="heading">New book</h2>
+<label for="book-title">Book title</label>
+<input name="title" id="book-title" placeholder="Summer in the mountains" maxlength="70" required autofocus pattern=".*\S.*">
+<label for="book-photos">Photos (optional)</label>
+<input id="book-photos" aria-describedby="photo-hint" type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" name="photos">
+<p class="hint" id="photo-hint">Add photos now or later. The first photo sets the cover and year.</p>
+<div role="alert"></div>
+<div class="actions"><button type="button" id="cancel">Cancel</button><button type="submit" class="primary">Create</button></div>
+</form>
+</dialog>
+<script type="module">
+import { source, remoteBooks, createBook } from '/photos.js'
+
+const $ = selector=>document.querySelector(selector)
+const books = $('#books'), dialog = $('dialog'), form = $('#new-book')
+const status = $('.library-status')
+const alert = $('[role=alert]')
+const submit = form.querySelector('button[type=submit]')
+const palette = ['#8a4935', '#394f4b', '#47596b', '#676644', '#a26a3d', '#433c43']
+let library = []
+let busy = false
+let ready
+
+
+$('footer').hidden = location.protocol !== 'https:'
+
+function countLabel(count, noun) {
+  return count + ' ' + noun + (count === 1 ? '' : 's')
+}
+
+function makeCard(book) {
+  const card = $('template').content.firstElementChild.cloneNode(true)
+  card.style.setProperty('--cloth', book.color)
+  card.querySelector('a').href = '/book?id=' + encodeURIComponent(book.id)
+  const cover = card.querySelector('img')
+  cover.loading = 'lazy'
+  if (book.images.length) cover.src = source(book.images[0])
+  else cover.remove()
+  card.querySelector('.title').textContent = book.name
+  card.querySelector('.meta span').textContent = book.name
+  card.querySelector('.meta span:last-child').textContent = countLabel(book.images.length, 'photo')
+  return card
+}
+
+function render() {
+  books.replaceChildren()
+  $('#empty').hidden = library.length > 0 || !status.hidden
+
+  const groups = new Map()
+  for (const book of library) {
+    if (!groups.has(book.year)) groups.set(book.year, [])
+    groups.get(book.year).push(book)
+  }
+  const years = [...groups.keys()].sort((a, b) => b - a)
+  for (const year of years) {
+    const group = groups.get(year)
+
+    const section = document.createElement('section')
+    section.className = 'year-group'
+    section.innerHTML = '<div class="year-label"><h2></h2><p></p></div><div class="shelf"></div>'
+    section.querySelector('h2').textContent = year
+    section.querySelector('p').textContent = countLabel(group.length, 'book')
+    section.querySelector('.shelf').append(...group.map(makeCard))
+    books.append(section)
+  }
+}
+
+async function loadLibrary() {
+  $('#retry').disabled = true
+  try {
+    library = (await remoteBooks()).reverse()
+    status.hidden = true
+  } catch {
+    status.querySelector('p').textContent = 'Could not load saved books.'
+    status.hidden = false
+  }
+  render()
+  $('#retry').disabled = false
+}
+
+ready = loadLibrary()
+$('#retry').onclick = () => { ready = loadLibrary() }
+$('#new').onclick = () => dialog.showModal()
+$('#cancel').onclick = () => dialog.close()
+dialog.addEventListener('cancel', event => {
+  if (busy) event.preventDefault()
+})
+form.onsubmit = async event => {
+  event.preventDefault()
+  if (busy) return
+  alert.textContent = ''
+  const photos = Array.from(form.elements.photos.files)
+  const name = form.elements.title.value.trim()
+
+
+  busy = true
+  submit.textContent = 'Creating…'
+  for (const field of form.elements) field.disabled = true
+  try {
+    await ready
+    const book = await createBook({
+      name,
+      color: palette[library.length % palette.length],
+      photos
+    })
+    library.unshift(book)
+    render()
+    dialog.close()
+    form.reset()
+  } catch (error) {
+    alert.textContent = error.message || 'Could not create the book. Please try again.'
+  } finally {
+    busy = false
+    submit.textContent = 'Create'
+    for (const field of form.elements) field.disabled = false
+  }
+}
+</script>
+</html>

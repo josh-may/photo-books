@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in — Photos</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:#191a19;color:#eeede8;font:15px Arial,sans-serif;color-scheme:dark}
+main{width:min(340px,86vw)}
+h1{font:normal 62px/1 Georgia,serif;letter-spacing:-.055em;margin:0 0 36px}
+label{color:#cecec7}
+input,button{display:block;width:100%;border:1px solid #565753;border-radius:8px;background:#252624;font:16px Arial,sans-serif;padding:14px;margin:10px 0 20px}
+button{cursor:pointer;background:#eeeae1;color:#191a19;border:none;border-radius:30px}
+button:hover{background:white}
+p{color:#ffc8ae}
+</style>
+<main>
+<h1>Photos</h1>
+<form method="post">
+<input type="hidden" name="username" value="photos" autocomplete="username">
+<label>Password<input type="password" name="password" required autocomplete="current-password"></label>
+<!--message-->
+<button>Sign in</button>
+</form>
+</main>
+</html>

@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Photo book</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #e7e5df;
+      background: #191a19;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100dvh; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; cursor: pointer; }
+    [hidden] { display: none !important; }
+    .shell { max-width: 1440px; padding: 0 52px 28px; margin: 0 auto; }
+    .masthead {
+      height: 104px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #353632;
+      margin-bottom: 26px;
+    }
+    h1 { font: 400 40px/1.05 Georgia, serif; letter-spacing: -1.3px; margin: 0; }
+    .heading { min-width: 0; margin-right: 12px; }
+    .heading a { display: inline-block; font: 13px Arial, sans-serif; color: inherit; text-decoration: none; margin-bottom: 10px; }
+    .heading a:hover { text-decoration: underline; }
+    h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 3px; }
+    .heading { flex:1 }
+    #title { display:block; width:100%; min-width:0; font:inherit; letter-spacing:inherit; color:inherit; background:none; border:0; padding:0; border-radius:0; text-overflow:ellipsis }
+    #title:focus { outline:none; box-shadow:0 1px #a8a69e; text-overflow:clip }
+    #add { border:0; border-radius:24px; padding:11px 18px; background:#eeeae1; color:#191a19; font-size:14px; margin:0 0 18px }
+    .delete {
+      flex-shrink: 0;
+      border: 0;
+      background: transparent;
+      color: #acada6;
+      font-size: 13px;
+      padding: 12px 0 12px 12px;
+    }
+    .delete:hover { color: #eeb4a9; text-decoration: underline; }
+    button:disabled { opacity: .4; cursor: default; }
+    .message { color: #acada6; font-size: 14px; }
+    .viewer { display: grid; grid-template-columns: 54px minmax(0, 1fr) 54px; align-items: center; gap: 18px; }
+    .photo {
+      position: relative;
+      margin: 0;
+      height: min(61vh, 690px);
+      min-height: 250px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #111210;
+      touch-action: pan-y pinch-zoom;
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .photo img { width: 100%; height: 100%; object-fit: contain; }
+    .photo .message { position: absolute; text-align: center; padding: 16px; }
+    .arrow {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      padding: 0;
+      border: 1px solid #494b45;
+      border-radius: 50%;
+      color: #e7e5df;
+      background: transparent;
+      justify-self: center;
+      grid-row: 1;
+    }
+    .arrow.prev { grid-column: 1; }
+    .arrow.next { grid-column: 3; }
+    .arrow:not(:disabled):hover { background: #30322e; border-color: #777970; }
+    .arrow svg { width: 19px; height: 19px; }
+    .caption-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      grid-column: 2;
+      grid-row: 2;
+      min-width: 0;
+      margin: 0 0 26px;
+    }
+    .caption { margin: 0; font: 400 19px/1.4 Georgia, serif; color: #e0ded7; overflow-wrap: anywhere; }
+    .count { margin: 0; color: #94978d; font-size: 12px; letter-spacing: 1px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .filmstrip {
+      display: flex;
+      gap: 10px;
+      padding: 15px 2px 10px;
+      margin: 0 72px;
+      overflow-x: auto;
+      border-top: 1px solid #353632;
+      scrollbar-width: thin;
+      scrollbar-color: #494b45 transparent;
+    }
+    .thumb {
+      border: 1px solid transparent;
+      padding: 3px;
+      flex: 1 0 75px;
+      max-width: 112px;
+      align-self: start;
+      aspect-ratio: 4 / 3;
+      background: #111210;
+      opacity: .58;
+      transition: opacity .15s ease;
+    }
+    .thumb img { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .thumb:hover { opacity: 1; }
+    .thumb[aria-current="true"] { border-color: #dfddd2; opacity: 1; }
+    :focus-visible { outline: 2px solid #f1d3a0; outline-offset: 3px; }
+    @media (max-width: 850px) {
+      .shell { padding: 0 24px 22px; }
+      .masthead { height: 84px; margin-bottom: 20px; }
+      h1 { font-size: 34px; }
+      .viewer { grid-template-columns: 40px minmax(0, 1fr) 40px; gap: 9px; }
+      .arrow { width: 36px; height: 36px; }
+      .filmstrip { margin-left: 49px; margin-right: 49px; }
+      .photo { height: min(61vh, 580px); min-height: 220px; }
+    }
+    @media (max-width: 560px) {
+      .shell { padding: 0 16px 20px; }
+      .masthead { height: 74px; }
+      h1 { font-size: 26px; }
+      .viewer { grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 12px; }
+      .photo { grid-column: 1 / -1; height: 54vh; height: 54dvh; min-height: 190px; }
+      .arrow { grid-row: 2; justify-self: start; width: 44px; height: 44px; }
+      .arrow.next { justify-self: end; }
+      .caption-row { margin: 0; align-items: center; justify-content: center; text-align: center; flex-direction: column; gap: 4px; }
+      .caption { font-size: 16px; }
+      .filmstrip { margin: 14px 0 0; padding-top: 12px; }
+      .thumb { flex-basis: 83px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div class="heading"><a href="/">← Collection</a><h1><input id="title" aria-label="Book title" maxlength="70" enterkeyhint="done" autocomplete="off" readonly></h1></div>
+      <button class="delete" type="button" hidden>Delete book</button>
+    </header>
+    <p class="message" id="rename-error" role="alert" hidden></p>
+    <p class="message" id="status" role="status">Loading book…</p>
+    <p class="message" id="delete-error" role="alert" hidden></p>
+    <button id="add" hidden>+ Add photos</button>
+    <input id="files" hidden multiple type="file" accept="image/jpeg,image/png,image/webp,image/avif">
+    <section aria-label="Photo viewer"  hidden>
+      <div class="viewer">
+        <button class="arrow prev" type="button" aria-label="Previous photo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5l-7 7 7 7"/></svg>
+        </button>
+        <figure class="photo"><img id="hero" alt="" hidden><span class="message" id="photo-status" role="status"></span></figure>
+        <button class="arrow next" type="button" aria-label="Next photo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5l7 7-7 7"/></svg>
+        </button>
+        <div class="caption-row" aria-live="polite">
+          <p class="caption" id="caption"></p>
+          <p class="count" id="count"></p>
+        </div>
+      </div>
+      <div class="filmstrip" id="filmstrip" aria-label="Photos"></div>
+    </section>
+  </main>
+  <script type="module">
+    import { getBook, createBook, renameBook } from "/photos.js";
+    const status = document.querySelector('#status');
+    const viewer = document.querySelector('section');
+    const figure = document.querySelector('.photo');
+    const photoStatus = document.querySelector('#photo-status');
+    const caption = document.querySelector('#caption');
+    const count = document.querySelector('#count');
+    const filmstrip = document.querySelector('#filmstrip');
+    const previous = document.querySelector('.prev');
+    const next = document.querySelector('.next');
+    const deleteButton = document.querySelector('.delete');
+    const deleteError = document.querySelector('#delete-error');
+    let hero = document.querySelector('#hero');
+    let book;
+    let photos = [];
+    let thumbnails = [];
+    let current = 0;
+
+    function makeThumbnail(photo, index) {
+      const button = document.createElement('button');
+      const img = document.createElement('img');
+      button.type = 'button';
+      button.className = 'thumb';
+      button.setAttribute('aria-label', `View photo ${index + 1}${photo.title ? `: ${photo.title}` : ''}`);
+      img.alt = '';
+      img.loading = 'lazy';
+      img.addEventListener('error', () => { img.hidden = true; });
+      img.src = photo.src;
+      button.append(img);
+      button.addEventListener('click', () => show(index));
+      filmstrip.append(button);
+      return button;
+    }
+
+    function show(index) {
+      if (!photos.length) return;
+      current = (index + photos.length) % photos.length;
+      const photo = photos[current];
+      const image = new Image();
+      image.id = 'hero';
+      image.alt = photo.title || `Photo ${current + 1}`;
+      image.hidden = true;
+      photoStatus.textContent = 'Loading photo…';
+      image.addEventListener('load', () => {
+        if (hero !== image) return;
+        image.hidden = false;
+        photoStatus.textContent = '';
+      });
+      image.addEventListener('error', () => {
+        if (hero !== image) return;
+        photoStatus.textContent = 'Unable to load this photo.';
+      });
+      hero.replaceWith(image);
+      hero = image;
+      image.src = photo.src;
+      caption.textContent = photo.title || '';
+      count.textContent = `${String(current + 1).padStart(2, '0')} / ${String(photos.length).padStart(2, '0')}`;
+      thumbnails.forEach((button, index) => {
+        button.setAttribute('aria-current', String(index === current));
+      });
+      const active = thumbnails[current];
+      const bounds = filmstrip.getBoundingClientRect();
+      const selected = active.getBoundingClientRect();
+      if (selected.left < bounds.left || selected.right > bounds.right) {
+        filmstrip.scrollLeft += selected.left - bounds.left - (filmstrip.clientWidth - selected.width) / 2;
+      }
+    }
+
+    previous.addEventListener('click', () => show(current - 1));
+    next.addEventListener('click', () => show(current + 1));
+    document.addEventListener('keydown', event => {
+      if (event.target === title || photos.length < 2 || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        show(current + (event.key === 'ArrowLeft' ? -1 : 1));
+      }
+    });
+
+    let touchStart;
+    figure.addEventListener('touchstart', event => {
+      touchStart = event.touches.length === 1 ? event.touches[0] : null;
+    }, { passive: true });
+    figure.addEventListener('touchcancel', () => { touchStart = null; });
+    figure.addEventListener('touchend', event => {
+      if (!touchStart || photos.length < 2) return;
+      const touch = event.changedTouches[0];
+      const dx = touch.clientX - touchStart.clientX;
+      const dy = touch.clientY - touchStart.clientY;
+      touchStart = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        show(current + (dx < 0 ? 1 : -1));
+      }
+    }, { passive: true });
+
+    deleteButton.addEventListener('click', async () => {
+      if (saving && !await saving) return;
+      if (!book?.remote || !confirm(`Delete “${book.name}” and its photos?`)) return;
+      deleteButton.disabled = true;
+      deleteError.hidden = true;
+      try {
+        const response = await fetch(`/api/books/${encodeURIComponent(book.id)}`, {
+          method: 'DELETE', headers: { 'X-Photos': '1' }
+        });
+        if (!response.ok) throw new Error('Unable to delete this book.');
+        location.replace('/');
+      } catch {
+        deleteError.textContent = 'Unable to delete this book. Try again.';
+        deleteError.hidden = false;
+        deleteButton.disabled = false;
+      }
+    });
+
+    const title = document.querySelector('#title');
+    const errorText = document.querySelector('#rename-error');
+    let saving;
+    title.onkeydown = event => {
+      if (event.isComposing) return;
+      if (event.key === 'Escape') title.value = book.name;
+      if (event.key === 'Enter' || event.key === 'Escape') title.blur();
+    };
+    title.onblur = () => {
+      if (!book || title.readOnly) return;
+      const name = title.value.trim();
+      title.value = name || book.name;
+      title.scrollLeft = 0;
+      if (!name || name === book.name) return;
+      errorText.hidden = true;
+      title.readOnly = true;
+      saving = renameBook(book, name).then(saved => {
+        book.name = title.value = saved;
+        document.title = saved + ' — Photo books';
+        return true;
+      }).catch(error => {
+        title.value = book.name;
+        errorText.textContent = error.message || 'Could not save the title.';
+        errorText.hidden = false;
+        return false;
+      }).finally(() => {
+        title.readOnly = false;
+        saving = null;
+      });
+    };
+    document.querySelector('.heading a').onclick = async event => {
+      if (!saving || event.metaKey || event.ctrlKey) return;
+      event.preventDefault();
+      if (await saving) location.assign('/');
+    };
+
+    const add = document.querySelector('#add');
+    const files = document.querySelector('#files');
+    add.onclick = () => files.click();
+    files.onchange = async () => {
+      if (!files.files.length || (saving && !await saving)) return;
+      title.disabled = add.disabled = deleteButton.disabled = true;
+      add.textContent = 'Adding…';
+      deleteError.hidden = true;
+      try {
+        await createBook({ ...book, photos: Array.from(files.files) });
+        location.reload();
+      } catch (error) {
+        deleteError.textContent = error.message;
+        deleteError.hidden = false;
+        title.disabled = add.disabled = deleteButton.disabled = false;
+        add.textContent = '+ Add photos';
+        files.value = '';
+      }
+    };
+
+    async function load() {
+      try {
+        const id = new URLSearchParams(location.search).get('id');
+        book = id ? await getBook(id) : null;
+        if (!book) {
+          status.textContent = 'Book not found.';
+          return;
+        }
+        document.title = `${book.name} — Photo books`;
+        title.value = book.name;
+        title.readOnly = false;
+        add.hidden = deleteButton.hidden = !book.remote;
+        photos = book.images;
+        if (!photos.length) {
+          status.textContent = 'This book has no photos.';
+          return;
+        }
+        status.hidden = true;
+        viewer.hidden = false;
+        previous.disabled = next.disabled = photos.length < 2;
+        thumbnails = photos.map(makeThumbnail);
+        show(0);
+      } catch {
+        status.textContent = 'Unable to load this book. Try refreshing the page.';
+        status.hidden = false;
+      }
+    }
+
+    load();
+  </script>
+</body>
+</html>
